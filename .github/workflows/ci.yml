@@ -1,0 +1,24 @@
+name: CI
+on: [push]
+permissions:
+  contents: write
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - name: scaffold
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          V=$(flutter --version | tr '\n' ' ')
+          echo "::notice title=version::$V"
+          mkdir /tmp/w && cd /tmp/w
+          flutter create --org dz.dzrescue --project-name dzrescue_mesh --platforms android,ios app
+          rm -rf app/build app/.dart_tool app/.idea
+          tar czf s.tgz app
+          python3 -c "import base64,json;print(json.dumps({'encoding':'base64','content':base64.b64encode(open('s.tgz','rb').read()).decode()}))" > b.json
+          S=$(gh api repos/$GITHUB_REPOSITORY/git/blobs --input b.json --jq .sha)
+          echo "::notice title=blob::$S"
