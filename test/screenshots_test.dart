@@ -14,7 +14,7 @@ import 'support/fake_gateway.dart';
 
 void main() {
   setUpAll(() async {
-    debugDisableShadows = false;
+    debugPrint('ICONS ${Icons.radar_rounded.fontFamily} ${Icons.radar_rounded.fontPackage}');
     final dir =
         '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
     Future<ByteData> read(String f) async =>
@@ -28,7 +28,8 @@ void main() {
       r.addFont(read(f));
     }
     await r.load();
-    final m = FontLoader('MaterialIcons')
+    final m = FontLoader(
+      Icons.radar_rounded.fontPackage == null ? Icons.radar_rounded.fontFamily! : 'packages/${Icons.radar_rounded.fontPackage}/${Icons.radar_rounded.fontFamily}')
       ..addFont(
         read(
           Directory(dir)
@@ -144,7 +145,7 @@ void main() {
                 at: now,
               );
             }
-            await t.pump(const Duration(milliseconds: 700));
+            await t.pump(const Duration(milliseconds: 1)); await t.pump(const Duration(milliseconds: 700));
           },
           size: size,
         );

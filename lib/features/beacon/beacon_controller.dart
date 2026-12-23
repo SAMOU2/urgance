@@ -14,10 +14,9 @@ class BeaconController extends ChangeNotifier {
     required MeshGateway gateway,
     required this.userId,
     math.Random? random,
-    DateTime Function() now = DateTime.now,
+    this._now = DateTime.now,
   }) : _gateway = gateway,
-       _random = random ?? math.Random.secure(),
-       _now = now {
+       _random = random ?? math.Random.secure() {
     _framesSubscription = gateway.frames.listen(_onFrame);
     gateway.device.addListener(_onDeviceChanged);
   }

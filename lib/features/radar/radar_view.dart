@@ -66,7 +66,18 @@ class _RadarViewState extends State<RadarView>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const RepaintBoundary(child: CustomPaint(painter: _GridPainter())),
+          RepaintBoundary(
+            child: CustomPaint(
+              painter: _GridPainter(
+                labelStyle: DefaultTextStyle.of(context).style.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.radar,
+                  backgroundColor: AppColors.background,
+                ),
+              ),
+            ),
+          ),
           RepaintBoundary(
             child: RotationTransition(
               turns: _sweep,
@@ -90,7 +101,9 @@ class _RadarViewState extends State<RadarView>
 double _radarRadius(Size size) => size.shortestSide / 2 - 14;
 
 class _GridPainter extends CustomPainter {
-  const _GridPainter();
+  const _GridPainter({required this.labelStyle});
+
+  final TextStyle labelStyle;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -143,15 +156,7 @@ class _GridPainter extends CustomPainter {
 
   void _paintLabel(Canvas canvas, String text, Offset ringTop) {
     final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: AppColors.radar,
-          backgroundColor: AppColors.background,
-        ),
-      ),
+      text: TextSpan(text: text, style: labelStyle),
       textDirection: TextDirection.ltr,
     )..layout();
     painter.paint(canvas, ringTop + Offset(-painter.width / 2, 4));
@@ -159,7 +164,7 @@ class _GridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GridPainter oldDelegate) => false;
+  bool shouldRepaint(_GridPainter old) => old.labelStyle != labelStyle;
 }
 
 class _SweepPainter extends CustomPainter {

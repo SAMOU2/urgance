@@ -96,9 +96,8 @@ class RadarController extends ChangeNotifier {
   RadarController({
     required MeshGateway gateway,
     required this.ownUserId,
-    DateTime Function() now = DateTime.now,
-  }) : _gateway = gateway,
-       _now = now {
+    this._now = DateTime.now,
+  }) : _gateway = gateway {
     _framesSubscription = gateway.frames.listen(_onFrame);
     gateway.device.addListener(notifyListeners);
     // Fait avancer les âges affichés et détecte la perte de signal.

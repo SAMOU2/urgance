@@ -95,8 +95,10 @@ void main() {
       // Un simple appui, un glissé incomplet ou parti du milieu ne coupent rien.
       await tester.tapAt(thumb);
       await tester.dragFrom(thumb, Offset(slider.width * 0.6, 0));
-      await tester.dragFrom(slider.center, Offset(slider.width, 0));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
+      await tester.dragFrom(slider.center, Offset(slider.width, 0));
+      await tester.pump();
       expect(beacon.isActive, isTrue);
 
       await tester.dragFrom(thumb, Offset(slider.width, 0));
@@ -162,7 +164,7 @@ void main() {
     await tester.pump();
     final controls = [
       find.byTooltip('Copier les coordonnées'),
-      find.byType(FilledButton),
+      find.bySubtype<FilledButton>(),
       find.ancestor(
         of: find.byIcon(Icons.skip_next_rounded),
         matching: find.byType(InkWell),

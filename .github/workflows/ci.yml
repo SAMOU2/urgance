@@ -20,6 +20,7 @@ jobs:
           flutter analyze > out/analyze.txt 2>&1; echo "analyze $?" >> out/status.txt
           flutter test test/core test/features > out/test.txt 2>&1; echo "test $?" >> out/status.txt
           flutter test --update-goldens test/screenshots_test.dart > out/shots.txt 2>&1; echo "shots $?" >> out/status.txt
+          ls $FLUTTER_ROOT/bin/cache/artifacts/material_fonts > out/fonts.txt; dart format lib test; cp -r lib test out/
           cp pubspec.lock out/; cp -r test/shots out/
           tar czf s.tgz out
           python3 -c "import base64,json;print(json.dumps({'encoding':'base64','content':base64.b64encode(open('s.tgz','rb').read()).decode()}))" > b.json

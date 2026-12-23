@@ -368,13 +368,18 @@ class _RangeReadout extends StatelessWidget {
         children: [
           if (trend case (final icon, final label, final trendColor))
             _Halo(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 24, color: trendColor),
-                  const SizedBox(width: 6),
-                  Text(label, style: AppText.body.copyWith(color: trendColor)),
-                ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    Icon(icon, size: 24, color: trendColor),
+                    const SizedBox(width: 6),
+                    Text(
+                      label,
+                      style: AppText.body.copyWith(color: trendColor),
+                    ),
+                  ],
+                ),
               ),
             ),
           _Halo(
@@ -398,12 +403,15 @@ class _RangeReadout extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              child: Text(
-                pill.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.background,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  pill.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.background,
+                  ),
                 ),
               ),
             ),
@@ -512,7 +520,6 @@ class _DetailsSheet extends StatelessWidget {
                   foregroundColor: AppColors.background,
                   disabledBackgroundColor: AppColors.border,
                   disabledForegroundColor: AppColors.textSecondary,
-                  textStyle: AppText.body,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                   ),
@@ -520,7 +527,10 @@ class _DetailsSheet extends StatelessWidget {
                 onPressed: fix == null ? null : () => onOpenMap(fix),
                 icon: const Icon(Icons.map_outlined),
                 label: const FittedBox(
-                  child: Text('Ouvrir la carte topographique'),
+                  child: Text(
+                    'Ouvrir la carte topographique',
+                    style: AppText.body,
+                  ),
                 ),
               ),
             ),
