@@ -3,22 +3,53 @@ on: [push]
 permissions:
   contents: write
 jobs:
-  scaffold:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with: {channel: stable}
-      - name: scaffold
+      - name: check
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          V=$(flutter --version | tr '\n' ' ')
-          echo "::notice title=version::$V"
-          mkdir /tmp/w && cd /tmp/w
-          flutter create --org dz.dzrescue --project-name dzrescue_mesh --platforms android,ios app
-          rm -rf app/build app/.dart_tool app/.idea
-          tar czf s.tgz app
+          set +e
+          mkdir out
+          flutter pub get > out/pub.txt 2>&1
+          dart format --output=none --set-exit-if-changed lib test > out/format.txt 2>&1; echo "format $?" >> out/status.txt
+          flutter analyze > out/analyze.txt 2>&1; echo "analyze $?" >> out/status.txt
+          flutter test test/core test/features > out/test.txt 2>&1; echo "test $?" >> out/status.txt
+          flutter test --update-goldens test/screenshots_test.dart > out/shots.txt 2>&1; echo "shots $?" >> out/status.txt
+          cp pubspec.lock out/; cp -r test/shots out/
+          tar czf s.tgz out
           python3 -c "import base64,json;print(json.dumps({'encoding':'base64','content':base64.b64encode(open('s.tgz','rb').read()).decode()}))" > b.json
           S=$(gh api repos/$GITHUB_REPOSITORY/git/blobs --input b.json --jq .sha)
           echo "::notice title=blob::$S"
+          echo "::notice title=status::$(tr '\n' ' ' < out/status.txt)"
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: |
+          set -o pipefail
+          flutter build apk --debug 2>&1 | tee log.txt || { echo "::error title=apk::$(tail -40 log.txt | tr '\n' '~')"; exit 1; }
+          echo "::notice title=apk::$(tail -2 log.txt | tr '\n' ' ')"
+          M=$(find build/app/intermediates/merged_manifest* -name AndroidManifest.xml | head -1)
+          echo "::notice title=manifest::$(grep -oE 'uses-permission[^>]*|foregroundServiceType="[^"]*"|(min|target)SdkVersion="[^"]*"' "$M" | tr '\n' ' ')"
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: |
+          set -o pipefail
+          flutter build ios --debug --no-codesign 2>&1 | tee log.txt || { echo "::error title=ios::$(tail -40 log.txt | tr '\n' '~')"; exit 1; }
+          echo "::notice title=ios::$(tail -2 log.txt | tr '\n' ' ')"
+          plutil -lint ios/Runner/Info.plist
