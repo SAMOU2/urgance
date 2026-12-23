@@ -40,10 +40,11 @@ jobs:
           set -o pipefail
           flutter build apk --debug 2>&1 | tee log.txt || { echo "::error title=apk::$(tail -40 log.txt | tr '\n' '~')"; exit 1; }
           echo "::notice title=apk::$(tail -2 log.txt | tr '\n' ' ')"
+          echo "::notice title=fonts::$(unzip -l build/app/outputs/flutter-apk/app-debug.apk | grep -i otf | tr '\n' ' ')"
           M=$(find build/app/intermediates/merged_manifest* -name AndroidManifest.xml | head -1)
           echo "::notice title=manifest::$(grep -oE 'uses-permission[^>]*|foregroundServiceType="[^"]*"|(min|target)SdkVersion="[^"]*"' "$M" | tr '\n' ' ')"
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

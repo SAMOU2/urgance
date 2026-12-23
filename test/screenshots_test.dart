@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:dzrescue_mesh/app.dart';
 import 'package:dzrescue_mesh/core/mesh/mesh_gateway.dart';
 import 'package:dzrescue_mesh/core/protocol/sos_packet.dart';
@@ -10,11 +11,14 @@ import 'package:dzrescue_mesh/core/mesh/demo_mesh_gateway.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'support/fake_gateway.dart';
 
 void main() {
   setUpAll(() async {
-    debugPrint('ICONS ${Icons.radar_rounded.fontFamily} ${Icons.radar_rounded.fontPackage}');
+    debugPrint(
+      'ICONS ${Icons.radar_rounded.fontFamily} ${Icons.radar_rounded.fontPackage}',
+    );
     final dir =
         '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
     Future<ByteData> read(String f) async =>
@@ -28,16 +32,19 @@ void main() {
       r.addFont(read(f));
     }
     await r.load();
-    final m = FontLoader(
-      Icons.radar_rounded.fontPackage == null ? Icons.radar_rounded.fontFamily! : 'packages/${Icons.radar_rounded.fontPackage}/${Icons.radar_rounded.fontFamily}')
-      ..addFont(
-        read(
-          Directory(dir)
-              .listSync()
-              .map((e) => e.path.split('/').last)
-              .firstWhere((f) => f.startsWith('MaterialIcons')),
-        ),
-      );
+    final m =
+        FontLoader(
+          Icons.radar_rounded.fontPackage == null
+              ? Icons.radar_rounded.fontFamily!
+              : 'packages/${Icons.radar_rounded.fontPackage}/${Icons.radar_rounded.fontFamily}',
+        )..addFont(
+          read(
+            Directory(dir)
+                .listSync()
+                .map((e) => e.path.split('/').last)
+                .firstWhere((f) => f.endsWith('.otf')),
+          ),
+        );
     await m.load();
   });
   Future<void> shot(
@@ -145,7 +152,8 @@ void main() {
                 at: now,
               );
             }
-            await t.pump(const Duration(milliseconds: 1)); await t.pump(const Duration(milliseconds: 700));
+            await t.pump(const Duration(milliseconds: 1));
+            await t.pump(const Duration(milliseconds: 700));
           },
           size: size,
         );

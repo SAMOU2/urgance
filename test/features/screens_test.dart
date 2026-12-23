@@ -39,9 +39,8 @@ void main() {
       MaterialApp(
         theme: buildAppTheme(),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         home: screen,
@@ -159,7 +158,7 @@ void main() {
 
   testWidgets('les commandes du radar font au moins 56 px', (tester) async {
     await pumpApp(tester, radarScreen());
-    gateway.receive(victim(userId: 1), at: t0);
+    gateway.receive(victim(userId: 1, fix: fixAt(36, 4)), at: t0);
     receiveDirect(-86);
     await tester.pump();
     final controls = [
